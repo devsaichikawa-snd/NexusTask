@@ -7,9 +7,15 @@ from backend.crud.task_crud import (
     delete_task,
     get_task,
     get_tasks,
+    update_task,
 )
 from backend.database import get_db
-from backend.schemas.task_schema import DependencyCreate, TaskCreate, TaskRead
+from backend.schemas.task_schema import (
+    DependencyCreate,
+    TaskCreate,
+    TaskRead,
+    TaskUpdate,
+)
 
 router = APIRouter(
     prefix="/tasks",
@@ -56,6 +62,20 @@ def create_task_endpoint(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to create task",
         )
+
+
+@router.patch("/{task_id}", response_model=TaskRead)
+def update_task_endpoint(
+    task_id: int,
+    task: TaskUpdate,
+    db: Session = Depends(get_db),
+):
+    updated = update_task(db, task_id, task)
+    if not updated:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Task not found"
+        )
+    return updated
 
 
 @router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)

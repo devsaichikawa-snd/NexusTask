@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from backend.const import TaskStatus
 from backend.dependency import has_circular_dependency
 from backend.models.task_model import Task
-from backend.schemas.task_schema import TaskCreate
+from backend.schemas.task_schema import TaskCreate, TaskUpdate
 
 
 def get_task(db: Session, task_id: int):
@@ -26,6 +26,19 @@ def create_task(db: Session, task: TaskCreate):
     except Exception:
         db.rollback()
         raise
+
+
+def update_task(db: Session, task_id: int, task_update: TaskUpdate):
+    task = db.query(Task).filter(Task.id == task_id).first()
+    if not task:
+        return None
+
+    for key, value in task_update.model_dump(exclude_unset=True).items():
+        setattr(task, key, value)
+
+    db.commit()
+    db.refresh(task)
+    return task
 
 
 def delete_task(db: Session, task_id: int):

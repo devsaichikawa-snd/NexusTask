@@ -1,10 +1,13 @@
 import sqlite3
+from pathlib import Path
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DATABASE_URL = "sqlite:///./nexusTask.db"
+BASE_DIR = Path(__file__).resolve().parent.parent
+DB_PATH = f"{BASE_DIR}/nexusTask.db"
+DATABASE_URL = f"sqlite:///{DB_PATH}"
 
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 

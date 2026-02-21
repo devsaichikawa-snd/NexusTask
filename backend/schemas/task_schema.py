@@ -22,7 +22,13 @@ class TaskBase(BaseModel):
 
 
 class TaskCreate(TaskBase):
-    """Taskの登録・更新"""
+    """Taskの登録"""
+
+    pass
+
+
+class TaskUpdate(TaskBase):
+    """Taskの更新"""
 
     pass
 
